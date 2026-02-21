@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARTEMIS // LUNAR SETTLEMENT OPS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nasa-blue: #0032a0;
+            --artemis-orange: #ff6d00;
+            --void-black: #0a0b10;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        body {
+            background-color: var(--void-black);
+            color: #e0e0e0;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0b10 100%);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            grid-template-rows: 80px 1fr 100px;
+            height: 100vh;
+            gap: 10px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        /* --- UI Components --- */
+        .panel {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--artemis-orange);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 4px;
+            font-weight: 700;
+            color: var(--artemis-orange);
+        }
+
+        /* --- Ethical Carousel --- */
+        #carousel-container {
+            margin-top: 20px;
+            border-left: 2px solid var(--nasa-blue);
+            padding-left: 15px;
+        }
+
+        .ethical-prompt {
+            font-style: italic;
+            color: #88c0d0;
+            min-height: 80px;
+        }
+
+        /* --- Form Elements --- */
+        input, select, textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #444;
+            color: #00d4ff;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: inherit;
+        }
+
+        button {
+            background: var(--artemis-orange);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            filter: brightness(1.2);
+            box-shadow: var(--glow);
+        }
+
+        /* --- Summary Card Output --- */
+        #summary-card {
+            display: none;
+            background: linear-gradient(135deg, #111, #222);
+            border: 2px solid var(--artemis-orange);
+            padding: 30px;
+            margin-top: 20px;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .share-btn {
+            background: #1DA1F2;
+            margin-top: 15px;
+        }
+
+        .status-light {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #00ff00;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 0 5px #00ff00;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <header class="panel">
+        <div class="logo">LUNAR-OPS // TERMINAL</div>
+        <div>STATION TIME: <span id="clock">--:--:--</span> UTC</div>
+    </header>
+
+    <aside class="panel">
+        <h3 style="color: var(--nasa-blue)">ETHICAL HEURISTICS</h3>
+        <div id="carousel-container">
+            <p id="prompt-text">Loading protocol...</p>
+            <button onclick="nextPrompt()" style="background:transparent; border:1px solid #444; font-size: 0.8em;">NEXT QUERY</button>
+        </div>
+        
+        <hr style="margin: 20px 0; opacity: 0.2;">
+        
+        <label>MISSION TITLE</label>
+        <input type="text" id="missionName" placeholder="e.g., Project Selene">
+        
+        <label>PAYLOAD CATEGORY</label>
+        <select id="payloadType">
+            <option value="🌿 Biological Seedbank">🌿 Biological Seedbank</option>
+            <option value="💾 Cultural Archive">💾 Cultural Archive</option>
+            <option value="⚒️ Kinetic Infrastructure">⚒️ Kinetic Infrastructure</option>
+            <option value="🎨 Non-Functional Art">🎨 Non-Functional Art</option>
+        </select>
+
+        <label>YOUR RESPONSE</label>
+        <textarea id="missionEthics" rows="4" placeholder="How do we ensure well-being?"></textarea>
+        
+        <button onclick="generateMission()">FINALIZE MANIFEST</button>
+    </aside>
+
+    <main class="panel" id="main-display">
+        <div id="instruction-view">
+            <h2>SYSTEM STATUS: <span class="status-light"></span> READY</h2>
+            <p>Welcome to the Artemis-era settlement architect. Use the left panel to define the moral and material parameters of your lunar outpost.</p>
+            
+        </div>
+
+        <div id="summary-card">
+            <h1 id="card-title" style="margin-top:0"></h1>
+            <p><strong style="color:var(--artemis-orange)">MANIFESTO:</strong></p>
+            <p id="card-ethics"></p>
+            <p><strong>PRIMARY PAYLOAD:</strong> <span id="card-payload"></span></p>
+            <p style="font-size: 0.7em; opacity: 0.6;">STAMP: LUNAR-STATION-AUTHORITY-SIGNED</p>
+            
+            <button class="share-btn" onclick="shareToX()">𝕏 SHARE MISSION</button>
+        </div>
+    </main>
+
+    <footer class="panel" style="grid-column: 1 / -1; font-size: 0.8em; display: flex; align-items: center; justify-content: center; gap: 40px;">
+        <span>OXYGEN: 98%</span>
+        <span>RAD-LEVEL: NOMINAL</span>
+        <span>CONNECTIVITY: LUNAR GATEWAY STABLE</span>
+    </footer>
+</div>
+
+<script>
+    const prompts = [
+        "If a settler chooses never to return to Earth, who owns their story?",
+        "Should silence be protected as a natural resource on the Moon?",
+        "Is the Earthrise a right or a privilege for those in lunar orbit?",
+        "How do we represent 'home' to a child born in 1/6th gravity?",
+        "In a crisis, do we prioritize the seedbank or the server rack?"
+    ];
+
+    let currentPromptIdx = 0;
+
+    function nextPrompt() {
+        currentPromptIdx = (currentPromptIdx + 1) % prompts.length;
+        document.getElementById('prompt-text').innerText = prompts[currentPromptIdx];
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toISOString().split('T')[1].split('.')[0];
+    }
+
+    function generateMission() {
+        const name = document.getElementById('missionName').value || "UNNAMED EXPEDITION";
+        const ethics = document.getElementById('missionEthics').value || "No ethical framework provided.";
+        const payload = document.getElementById('payloadType').value;
+
+        document.getElementById('instruction-view').style.display = 'none';
+        document.getElementById('summary-card').style.display = 'block';
+        
+        document.getElementById('card-title').innerText = name.toUpperCase();
+        document.getElementById('card-ethics').innerText = ethics;
+        document.getElementById('card-payload').innerText = payload;
+    }
+
+    function shareToX() {
+        const name = document.getElementById('card-title').innerText;
+        const payload = document.getElementById('card-payload').innerText;
+        const text = encodeURIComponent(`Establishment of Lunar Mission: ${name}\nPayload: ${payload}\n\nJoin the settlement: `);
+        const url = window.location.href;
+        window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+    }
+
+    // Init
+    setInterval(updateClock, 1000);
+    nextPrompt();
+</script>
+
+</body>
+</html>
